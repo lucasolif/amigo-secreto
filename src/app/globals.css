@@ -1,26 +1,67 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-corpo);
+  --font-display: var(--font-titulo);
+  --color-creme: #fbf7f0;
+  --color-pinho-50: #eef6f1;
+  --color-pinho-100: #d6ebdf;
+  --color-pinho-200: #aed6c0;
+  --color-pinho-500: #2f7a55;
+  --color-pinho-600: #24654a;
+  --color-pinho-700: #1c4f3a;
+  --color-pinho-900: #12301f;
+  --color-cereja-50: #fdf1f1;
+  --color-cereja-100: #f9dcdc;
+  --color-cereja-400: #e07a7a;
+  --color-cereja-500: #c94f4f;
+  --color-cereja-600: #a83c3c;
+  --color-ouro-100: #fbefd2;
+  --color-ouro-400: #e3b85c;
+  --color-ouro-600: #a77a1e;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-creme);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(201, 79, 79, 0.08), transparent 32%),
+    radial-gradient(circle at 88% 4%, rgba(47, 122, 85, 0.1), transparent 30%),
+    radial-gradient(circle at 50% 100%, rgba(227, 184, 92, 0.12), transparent 40%);
+  background-attachment: fixed;
+  color: #24302a;
+}
+
+.neve {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(47, 122, 85, 0.18), transparent),
+    radial-gradient(2px 2px at 140px 80px, rgba(201, 79, 79, 0.15), transparent),
+    radial-gradient(1.5px 1.5px at 90px 160px, rgba(167, 122, 30, 0.2), transparent),
+    radial-gradient(2px 2px at 200px 220px, rgba(47, 122, 85, 0.14), transparent);
+  background-size: 240px 240px;
+  animation: cair 40s linear infinite;
+  z-index: 0;
+}
+@keyframes cair {
+  from { background-position: 0 0; }
+  to { background-position: 60px 960px; }
+}
+
+@keyframes revelar {
+  0% { opacity: 0; transform: scale(0.85) rotate(-2deg); }
+  60% { opacity: 1; transform: scale(1.03) rotate(0.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+.revelar { animation: revelar 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+@keyframes subir {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.subir { animation: subir 0.4s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .neve, .revelar, .subir { animation: none; }
 }
