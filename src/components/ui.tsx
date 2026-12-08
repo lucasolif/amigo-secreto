@@ -27,12 +27,13 @@ export function Titulo({ children, icone }: { children: ReactNode; icone?: React
   );
 }
 
-type Variante = "primario" | "secundario" | "perigo" | "fantasma";
+type Variante = "primario" | "secundario" | "perigo" | "fantasma" | "claro";
 const variantes: Record<Variante, string> = {
   primario: "bg-pinho-600 text-white hover:bg-pinho-700 shadow-sm",
   secundario: "bg-cereja-500 text-white hover:bg-cereja-600 shadow-sm",
   perigo: "bg-white text-cereja-600 border border-cereja-100 hover:bg-cereja-50",
   fantasma: "bg-transparent text-pinho-700 hover:bg-pinho-50",
+  claro: "bg-white text-pinho-700 hover:bg-pinho-50 shadow-sm",
 };
 
 export function Botao({

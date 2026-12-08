@@ -252,24 +252,31 @@ function Vinculos({
 function Sorteio({
   pessoas, vinculos, pares, nome, acao,
 }: { pessoas: Pessoa[]; vinculos: Vinculo[]; pares: Par[]; nome: Map<number, string>; acao: Acao }) {
-  const [confirmar, setConfirmar] = useState<"sortear" | "desfazer" | null>(null);
-  const [rodando, setRodando] = useState(false);
+  const [confirmar, setConfirmar] = useState<"desfazer" | null>(null);
+  const [previa, setPrevia] = useState<Par[] | null>(null);
+  const [salvando, setSalvando] = useState(false);
   const [ver, setVer] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const participantes = pessoas.filter((p) => p.cadastrada);
   const sorteado = pares.length > 0;
 
-  const executar = async () => {
+  // Gera um resultado só na tela. Nada é salvo até clicar em OK.
+  const gerar = () => {
     setErro(null);
-    setRodando(true);
     try {
-      const resultado = sortear(participantes.map((p) => p.id), vinculos);
-      await acao(() => supabase.rpc("gravar_sorteio", { p_pares: resultado }));
+      setPrevia(sortear(participantes.map((p) => p.id), vinculos));
     } catch (e) {
+      setPrevia(null);
       setErro(mensagemErro(e));
     }
-    setRodando(false);
-    setConfirmar(null);
+  };
+
+  const salvar = async () => {
+    if (!previa) return;
+    setSalvando(true);
+    const ok = await acao(() => supabase.rpc("gravar_sorteio", { p_pares: previa }));
+    setSalvando(false);
+    if (ok) setPrevia(null);
   };
 
   return (
@@ -277,34 +284,48 @@ function Sorteio({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
-            <Dices className="size-7" /> {sorteado ? "Sorteio realizado! 🎉" : "Sorteio"}
+            <Dices className="size-7" /> {sorteado ? "Sorteio realizado! 🎉" : previa ? "Prévia do sorteio" : "Sorteio"}
           </h2>
           <p className="mt-1 text-sm text-white/75">
             {sorteado
               ? `${pares.length} pessoas sorteadas. Os dados estão travados e cada um já vê seu amigo secreto.`
-              : `${participantes.length} pessoas participando. Só entra quem preencheu os dados.`}
+              : previa
+                ? "Ainda não foi salvo. Clique em OK para confirmar ou sorteie de novo."
+                : `${participantes.length} pessoas participando. Só entra quem preencheu os dados.`}
           </p>
         </div>
-        {!sorteado ? (
-          confirmar === "sortear" ? (
-            <div className="flex gap-2">
-              <Botao variante="secundario" carregando={rodando} onClick={executar}>Confirmar sorteio</Botao>
-              <Botao variante="fantasma" className="text-white hover:bg-white/10" onClick={() => setConfirmar(null)}>Cancelar</Botao>
-            </div>
-          ) : (
-            <Botao variante="secundario" className="px-7 py-3 text-base" disabled={participantes.length < 3} onClick={() => setConfirmar("sortear")}>
-              <Dices className="size-5" /> Sortear
-            </Botao>
-          )
-        ) : null}
+        {!sorteado && (
+          <Botao variante="secundario" className="px-7 py-3 text-base" disabled={participantes.length < 3 || salvando} onClick={gerar}>
+            <Dices className="size-5" /> {previa ? "Sortear de novo" : "Sortear"}
+          </Botao>
+        )}
       </div>
 
-      {!sorteado && confirmar === "sortear" && (
-        <p className="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-sm">
-          Depois do sorteio ninguém poderá alterar os dados. Quem ainda não preencheu ficará de fora.
-        </p>
-      )}
       {erro && <p className="mt-4 rounded-2xl bg-cereja-500/90 px-4 py-3 text-sm">{erro}</p>}
+
+      {!sorteado && previa && (
+        <div className="mt-5 space-y-4">
+          <ul key={previa.map((p) => p.receptor_id).join("-")} className="revelar grid gap-2 rounded-2xl bg-white/10 p-4 text-sm sm:grid-cols-2">
+            {previa.map((p) => (
+              <li key={p.doador_id} className="rounded-xl bg-white/5 px-3 py-2">
+                <strong>{nome.get(p.doador_id)}</strong> <span className="text-white/60">tira</span> {nome.get(p.receptor_id)}
+              </li>
+            ))}
+          </ul>
+          <p className="rounded-2xl bg-white/10 px-4 py-3 text-sm">
+            Ao clicar em OK o sorteio é salvo, ninguém poderá mais alterar os dados e cada pessoa passa a ver seu amigo secreto.
+            Quem ainda não preencheu fica de fora.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Botao variante="claro" className="px-8" carregando={salvando} onClick={salvar}>
+              OK, confirmar
+            </Botao>
+            <Botao variante="fantasma" className="text-white hover:bg-white/10" disabled={salvando} onClick={() => setPrevia(null)}>
+              Cancelar
+            </Botao>
+          </div>
+        </div>
+      )}
 
       {sorteado && (
         <div className="mt-5 space-y-3">
